@@ -7,6 +7,7 @@ Krátké prezentace ke cvičením ve formátu PDF. Nejdou do hloubky přednáše
 | `00-uvod.pdf` | Úvod do předmětu, průběh cvičení, zkouška |
 | `01-kreativni-vzory.pdf` | Cvičení 1: Factory Method, Abstract Factory, Prototype, Builder, Singleton |
 | `02-strukturalni-vzory.pdf` | Cvičení 2: Adapter, Bridge, Composite, Decorator, Facade, Flyweight |
+| `03-komunikace-objektu.pdf` | Cvičení 3: Chain of Responsibility, Command, Interpreter, Iterator, Mediator, Proxy |
 
 Další prezentace přibývají s postupem semestru.
 

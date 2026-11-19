@@ -1,8 +1,9 @@
 package exercises.exercise3.patterns.iterator;
 
 import java.util.NoSuchElementException;
+import java.util.Random;
 
-/** Iterates through a song collection by genre. */
+/** Traverses one song collection in different ways: by genre and in random order. */
 public final class IteratorDemo {
 
     private IteratorDemo() {
@@ -17,10 +18,15 @@ public final class IteratorDemo {
         songs.addSong(new Song("City Lights", Genre.POP));
 
         for (Genre genre : Genre.values()) {
-            System.out.println(genre + ":");
-            SongIterator iterator = songs.createIterator(genre);
-            while (iterator.hasNext()) System.out.println("  " + iterator.next());
+            play(genre + ":", songs.createGenreIterator(genre));
         }
+        play("SHUFFLE:", songs.createShuffleIterator());
+    }
+
+    // The client works only with SongIterator - it knows neither the storage nor the traversal order.
+    private static void play(String title, SongIterator iterator) {
+        System.out.println(title);
+        while (iterator.hasNext()) System.out.println("  " + iterator.next());
     }
 
     private enum Genre { ROCK, POP, JAZZ }
@@ -42,7 +48,8 @@ public final class IteratorDemo {
             if (count == songs.length) throw new IllegalStateException("Song collection is full");
             songs[count++] = song;
         }
-        SongIterator createIterator(Genre genre) { return new GenreIterator(songs, count, genre); }
+        SongIterator createGenreIterator(Genre genre) { return new GenreIterator(songs, count, genre); }
+        SongIterator createShuffleIterator() { return new ShuffleIterator(songs, count); }
     }
 
     private static final class GenreIterator implements SongIterator {
@@ -65,6 +72,32 @@ public final class IteratorDemo {
         public Song next() {
             if (!hasNext()) throw new NoSuchElementException();
             return songs[index++];
+        }
+    }
+
+    private static final class ShuffleIterator implements SongIterator {
+        private final Song[] songs;
+        private final int[] order;
+        private int position;
+
+        private ShuffleIterator(Song[] songs, int count) {
+            this.songs = songs;
+            this.order = new int[count];
+            for (int i = 0; i < count; i++) order[i] = i;
+            Random random = new Random(42); // fixed seed keeps the demo output repeatable
+            for (int i = count - 1; i > 0; i--) {
+                int j = random.nextInt(i + 1);
+                int tmp = order[i];
+                order[i] = order[j];
+                order[j] = tmp;
+            }
+        }
+
+        public boolean hasNext() { return position < order.length; }
+
+        public Song next() {
+            if (!hasNext()) throw new NoSuchElementException();
+            return songs[order[position++]];
         }
     }
 }
