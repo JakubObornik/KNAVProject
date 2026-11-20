@@ -11,11 +11,11 @@ public final class ProxyDemo {
 
     public static void run() {
         RealUserService realService = new RealUserService();
-        UserService service = new UserServiceCacheProxy(realService);
+        UserServiceCacheProxy service = new UserServiceCacheProxy(realService);
         System.out.println(service.getUserInfo(7));
         System.out.println(service.getUserInfo(7));
         System.out.println("Loads after a cache hit: " + realService.loadCount());
-        ((UserServiceCacheProxy) service).clearCache();
+        service.clearCache();
         System.out.println(service.getUserInfo(7));
         System.out.println("Loads after clearing cache: " + realService.loadCount());
     }
