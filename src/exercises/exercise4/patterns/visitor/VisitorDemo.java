@@ -12,11 +12,10 @@ public final class VisitorDemo {
         List<Node> graph = List.of(
                 new City("Pardubice", 90_000),
                 new Industry("Chemical plant", 3_500),
-                new SightSeeing("Pardubice Castle"));
+                new Sight("Pardubice Castle"));
 
-        XmlExportVisitor xml = new XmlExportVisitor();
+        Visitor xml = new XmlExportVisitor();
         for (Node node : graph) node.accept(xml);
-        System.out.println(xml.result());
 
         StatisticsVisitor statistics = new StatisticsVisitor();
         for (Node node : graph) node.accept(statistics);
@@ -36,29 +35,26 @@ public final class VisitorDemo {
         public void accept(Visitor visitor) { visitor.visitIndustry(this); }
     }
 
-    private record SightSeeing(String name) implements Node {
-        public void accept(Visitor visitor) { visitor.visitSightSeeing(this); }
+    private record Sight(String name) implements Node {
+        public void accept(Visitor visitor) { visitor.visitSight(this); }
     }
 
     private interface Visitor {
         void visitCity(City city);
         void visitIndustry(Industry industry);
-        void visitSightSeeing(SightSeeing sightSeeing);
+        void visitSight(Sight sight);
     }
 
     private static final class XmlExportVisitor implements Visitor {
-        private final StringBuilder xml = new StringBuilder("<graph>\n");
-
         public void visitCity(City city) {
-            xml.append("  <city name=\"").append(city.name()).append("\" population=\"").append(city.population()).append("\"/>\n");
+            System.out.println("<city name=\"" + city.name() + "\" population=\"" + city.population() + "\"/>");
         }
         public void visitIndustry(Industry industry) {
-            xml.append("  <industry name=\"").append(industry.name()).append("\" employees=\"").append(industry.employees()).append("\"/>\n");
+            System.out.println("<industry name=\"" + industry.name() + "\" employees=\"" + industry.employees() + "\"/>");
         }
-        public void visitSightSeeing(SightSeeing sightSeeing) {
-            xml.append("  <sight name=\"").append(sightSeeing.name()).append("\"/>\n");
+        public void visitSight(Sight sight) {
+            System.out.println("<sight name=\"" + sight.name() + "\"/>");
         }
-        String result() { return xml + "</graph>"; }
     }
 
     private static final class StatisticsVisitor implements Visitor {
@@ -66,7 +62,7 @@ public final class VisitorDemo {
 
         public void visitCity(City city) { people += city.population(); }
         public void visitIndustry(Industry industry) { people += industry.employees(); }
-        public void visitSightSeeing(SightSeeing sightSeeing) {
+        public void visitSight(Sight sight) {
         }
         int people() { return people; }
     }

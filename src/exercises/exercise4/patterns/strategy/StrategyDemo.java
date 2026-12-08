@@ -1,7 +1,5 @@
 package exercises.exercise4.patterns.strategy;
 
-import java.util.List;
-
 /** Swaps route-building algorithms in a navigator at runtime. */
 public final class StrategyDemo {
 
@@ -18,29 +16,27 @@ public final class StrategyDemo {
     }
 
     private interface RouteStrategy {
-        List<String> buildRoute(String from, String to);
+        String buildRoute(String from, String to);
     }
 
-    /** Context: renders checkpoints without knowing which algorithm produced them. */
+    /** Context: prints the route without knowing which algorithm produced it. */
     private static final class Navigator {
         private RouteStrategy strategy;
 
         private Navigator(RouteStrategy strategy) { this.strategy = strategy; }
         void setStrategy(RouteStrategy strategy) { this.strategy = strategy; }
-        void buildRoute(String from, String to) {
-            System.out.println(strategy.getClass().getSimpleName() + ": " + String.join(" -> ", strategy.buildRoute(from, to)));
-        }
+        void buildRoute(String from, String to) { System.out.println(strategy.buildRoute(from, to)); }
     }
 
     private static final class RoadStrategy implements RouteStrategy {
-        public List<String> buildRoute(String from, String to) { return List.of(from, "Ring road", "Highway D11", to); }
+        public String buildRoute(String from, String to) { return "Car: " + from + " -> Highway D11 -> " + to; }
     }
 
     private static final class WalkingStrategy implements RouteStrategy {
-        public List<String> buildRoute(String from, String to) { return List.of(from, "Park", "Old town", "Footbridge", to); }
+        public String buildRoute(String from, String to) { return "Walk: " + from + " -> Park -> Old town -> " + to; }
     }
 
     private static final class PublicTransportStrategy implements RouteStrategy {
-        public List<String> buildRoute(String from, String to) { return List.of(from, "Bus 119", to); }
+        public String buildRoute(String from, String to) { return "Bus: " + from + " -> Bus 119 -> " + to; }
     }
 }

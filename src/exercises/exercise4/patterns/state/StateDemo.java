@@ -8,18 +8,17 @@ public final class StateDemo {
 
     public static void run() {
         Document document = new Document();
-        document.publish(false);
-        document.publish(false);
-        document.publish(true);
-        document.publish(true);
+        document.publish();
+        document.publish();
+        document.publish();
     }
 
     private interface State {
-        void publish(Document document, boolean isAdmin);
+        void publish(Document document);
         String name();
     }
 
-    /** Context: delegates state-specific behavior to its current state object. */
+    /** Context: delegates publish() to its current state object. */
     private static final class Document {
         private State state = new Draft();
 
@@ -27,27 +26,25 @@ public final class StateDemo {
             System.out.println("  " + state.name() + " -> " + next.name());
             state = next;
         }
-        void publish(boolean isAdmin) {
-            System.out.println("publish() by " + (isAdmin ? "admin" : "author") + " in " + state.name());
-            state.publish(this, isAdmin);
+
+        void publish() {
+            System.out.println("publish() in " + state.name());
+            state.publish(this);
         }
     }
 
     private static final class Draft implements State {
-        public void publish(Document document, boolean isAdmin) { document.changeState(new Moderation()); }
+        public void publish(Document document) { document.changeState(new Moderation()); }
         public String name() { return "Draft"; }
     }
 
     private static final class Moderation implements State {
-        public void publish(Document document, boolean isAdmin) {
-            if (isAdmin) document.changeState(new Published());
-            else System.out.println("  Only an admin can publish a moderated document");
-        }
+        public void publish(Document document) { document.changeState(new Published()); }
         public String name() { return "Moderation"; }
     }
 
     private static final class Published implements State {
-        public void publish(Document document, boolean isAdmin) { System.out.println("  Already published, nothing happens"); }
+        public void publish(Document document) { System.out.println("  Already published, nothing happens"); }
         public String name() { return "Published"; }
     }
 }
